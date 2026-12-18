@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthdays and big dates</title>
+<meta name="claude:search" content="A shared birthday and event reminder page where a group adds everyone's birthdays, anniversaries and big dates in one place. It sorts them by what is coming up next, shows a countdown in days, and highlights today and this week. Each date can hold gift ideas, copy a ready birthday text, and be added to a phone calendar with a yearly reminder. Bright berry and sunny yellow look with rounded friendly type, like a family birthday calendar or reminder board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--berry:#b0175b;--sun:#ffd23f;--teal:#007f80;--bg:light-dark(#fff8ee,#1c0f17);--card:light-dark(#ffffff,#2a1823);--ink:light-dark(#2a1020,#fbe9f1);--soft:light-dark(#6b4a5c,#cfb3c1);--line:light-dark(#f0dfe6,#40283a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:700}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--berry);color:#fff;padding:28px 0 34px;position:relative;overflow:hidden}
+.top h1{font-size:clamp(32px,6vw,50px)}
+.top p{margin:8px 0 0;max-width:560px;color:#ffe3ef}
+.dots{position:absolute;inset:0;pointer-events:none;opacity:.35}
+.next{margin-top:22px;background:var(--sun);color:#2a1020;border-radius:22px;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;position:relative}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(52px,12vw,88px);font-weight:700;line-height:.9;text-align:center}
+.big small{display:block;font-size:15px;font-weight:600}
+.next h2{font-size:clamp(24px,4vw,34px)}
+.next .what{font-weight:700;margin-top:4px}
+</style>
+<header class="top">
+  <svg class="dots" width="100%" height="100%" aria-hidden="true"><defs><pattern id="p" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="12" cy="16" r="5" fill="#ffd23f"/><rect x="58" y="40" width="10" height="5" rx="2" fill="#fff" transform="rotate(30 63 42)"/><circle cx="40" cy="74" r="4" fill="#5fe0d8"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+  <div class="wrap" style="position:relative">
+    <h1>Birthdays and big dates</h1>
+    <p>One place for everyone's special days. Add a date once, and it shows up here every year.</p>
+    <div class="next" id="next">
+      <div class="big" id="nextDays">–<small>days</small></div>
+      <div><div style="font-weight:700">Coming up next</div><h2 id="nextName">Loading…</h2><div class="what" id="nextWhat"></div></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 50px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line)}
+.panel h3{font-size:24px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.add{background:var(--berry);color:#fff;width:100%;margin-top:16px}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.cancel{background:none;color:var(--soft);width:100%;text-decoration:underline;margin-top:6px}
+.editing{outline:3px solid var(--sun);outline-offset:4px}
+.msg{font-size:15px;color:var(--teal);font-weight:700;min-height:22px;margin-top:8px}
+</style>
+<main class="wrap">
+ <div class="grid">
+  <section class="panel">
+    <h3>Add a date</h3>
+    <form id="f">
+      <label for="who">Who or what?</label>
+      <input id="who" required maxlength="60" placeholder="Example: Aunt Linda">
+      <label for="kind">Kind of day</label>
+      <select id="kind"><option>Birthday</option><option>Anniversary</option><option>Remembrance</option><option>Other big day</option></select>
+      <div class="row">
+        <div><label for="mon">Month</label><select id="mon"></select></div>
+        <div><label for="day">Day</label><select id="day"></select></div>
+        <div><label for="yr">Year</label><input id="yr" inputmode="numeric" maxlength="4" placeholder="1980"></div>
+      </div>
+      <p class="hint">Add the year if you know it. Then it shows how old they're turning.</p>
+      <label for="note">Note (optional)</label>
+      <input id="note" maxlength="100" placeholder="Example: loves lemon cake">
+      <label for="gift">Gift ideas (optional)</label>
+      <input id="gift" maxlength="120" placeholder="Example: garden gloves, a good mystery book">
+      <button class="add" type="submit" id="addBtn">Add date</button>
+      <button class="cancel" type="button" id="cancelBtn" hidden>Cancel editing</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+#search{margin-bottom:14px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cal{background:var(--berry);color:#fff;border-radius:14px;text-align:center;padding:6px 0;font-family:Fredoka,sans-serif}
+.cal b{display:block;font-size:26px;line-height:1}
+.cal span{font-size:13px;font-weight:600;text-transform:uppercase}
+.item.today .cal{background:var(--sun);color:#2a1020}
+.name{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.sub{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+.when{font-family:Fredoka,sans-serif;font-weight:600;text-align:right;font-size:16px}
+.when.soon{color:var(--berry)}
+.acts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
+.acts button{background:none;color:var(--teal);min-height:36px;padding:0;font-size:15px;text-decoration:underline}
+.acts .del{color:var(--soft)}
+.gift{font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.gift b{color:var(--teal)}
+.calall{background:var(--teal);color:#fff;margin:0 0 14px}
+.tip{font-size:14px;color:var(--soft);margin:-6px 0 14px}
+.empty{color:var(--soft);padding:24px 0;text-align:center}
+.mhead{font-family:Fredoka,sans-serif;font-size:18px;color:var(--teal);margin:18px 0 2px}
+</style>
+  <section class="panel">
+    <h3>Everyone's dates</h3>
+    <button type="button" class="calall" id="calAll" hidden>Add all to my phone calendar</button>
+    <p class="tip" id="calTip" hidden>Your calendar will remind you 1 day before, every year.</p>
+    <div class="tabs" id="tabs">
+      <button type="button" data-v="up" aria-pressed="true">Coming up</button>
+      <button type="button" data-v="month" aria-pressed="false">By month</button>
+    </div>
+    <input id="search" type="search" placeholder="Search a name" aria-label="Search a name">
+    <div class="msg" id="msg2" role="status"></div>
+    <div id="list"><p class="empty">Loading dates…</p></div>
+    <p class="hint" id="mode"></p>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],view='up',db=null,local=false,dl=null;
+const ord=n=>{const s=n%100;return n+((s>10&&s<14)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
+
+$('mon').innerHTML=M.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+function fillDays(){const m=+$('mon').value,keep=$('day').value||1,n=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];$('day').innerHTML=Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');$('day').value=Math.min(keep,n)}
+$('mon').addEventListener('change',fillDays);fillDays();
+
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function nextOf(it){const t=today();let y=t.getFullYear();let d=new Date(y,it.month-1,it.day);if(d<t){y++;d=new Date(y,it.month-1,it.day)}
+  if(d.getMonth()!==it.month-1)d=new Date(y,1,28);
+  return{date:d,days:Math.round((d-t)/864e5),turning:it.year?y-it.year:null}}
+function whenText(n){return n.days===0?'Today!':n.days===1?'Tomorrow':n.days<=7?`In ${n.days} days`:`${n.days} days`}
+function subText(it,n){let s=it.kind;if(n.turning!=null&&n.turning>0)s+=it.kind==='Birthday'?` · turning ${n.turning}`:` · ${n.turning} years`;if(it.note)s+=' · '+it.note;return s}
+
+function row(it){const n=nextOf(it);return `<div class="item${n.days===0?' today':''}">
+ <div class="cal"><span>${M[it.month-1].slice(0,3)}</span><b>${it.day}</b></div>
+ <div><div class="name">${esc(it.name)}</div><div class="sub">${esc(subText(it,n))}</div>${it.gift?`<div class="gift"><b>Gift ideas:</b> ${esc(it.gift)}</div>`:''}
+  <div class="acts">${it.kind!=='Remembrance'?`<button data-a="copy" data-id="${esc(it.id)}">Copy a message</button>`:''}${dl?`<button data-a="cal" data-id="${esc(it.id)}">Add to calendar</button>`:''}<button data-a="edit" data-id="${esc(it.id)}">Edit</button><button class="del" data-a="del" data-id="${esc(it.id)}">Remove</button></div></div>
+ <div class="when${n.days<=7?' soon':''}">${whenText(n)}</div></div>`}
+
+function message(it){const n=nextOf(it);const first=it.name.split(' ')[0];
+ if(it.kind==='Birthday')return `Happy ${n.turning>0?ord(n.turning)+' ':''}birthday, ${first}! Hope your day is full of good food, good people and lots of laughs. Love you!`;
+ if(it.kind==='Anniversary')return `Happy anniversary, ${it.name}!${n.turning>0?` ${n.turning} years together is something special.`:''} Wishing you many more happy years.`;
+ return `Thinking of you today, ${first}! Hope it's a great day.`}
+
+function icsDate(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function icsEvent(it){const n=nextOf(it);const start=n.date,end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+1);
+ const clean=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,' ');
+ const title=it.kind==='Birthday'?`${it.name}'s birthday`:`${it.name} (${it.kind.toLowerCase()})`;
+ const desc=[it.note,it.gift?'Gift ideas: '+it.gift:''].filter(Boolean).join(' / ');
+ return ['BEGIN:VEVENT','UID:'+it.id+'@birthdays','DTSTAMP:'+icsDate(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+icsDate(start),'DTEND;VALUE=DATE:'+icsDate(end),'RRULE:FREQ=YEARLY','SUMMARY:'+clean(title),desc?'DESCRIPTION:'+clean(desc):'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean(title)+' is tomorrow','TRIGGER:-PT15H','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
+async function saveCal(list,filename){
+ const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Birthdays and big dates//EN',...list.map(icsEvent),'END:VCALENDAR'].join('\r\n');
+ try{await dl.save({filename,data:text})}
+ catch(e){try{await dl.save({filename,data:new Blob([text],{type:'text/calendar'})})}catch(e2){$('msg2').textContent='The calendar file was not saved.';return}}
+ $('msg2').textContent='Calendar file saved. Open it to add the reminder.'}
+function slug(s){return s.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'date'}
+
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=items.filter(i=>!q||i.name.toLowerCase().includes(q));
+ const s=[...items].sort((a,b)=>nextOf(a).days-nextOf(b).days)[0];
+ if(s){const n=nextOf(s);$('nextDays').innerHTML=n.days===0?'0<small>it\'s today!</small>':`${n.days}<small>${n.days===1?'day':'days'}</small>`;$('nextName').textContent=s.name;$('nextWhat').textContent=`${s.kind} on ${M[s.month-1]} ${s.day}`+(n.turning>0&&s.kind==='Birthday'?` · turning ${n.turning}`:'')}
+ else{$('nextDays').innerHTML='–<small>days</small>';$('nextName').textContent='No dates yet';$('nextWhat').textContent='Add the first one to get started.'}
+ $('calAll').hidden=$('calTip').hidden=!(dl&&items.length);
+ if(!list.length){$('list').innerHTML=`<p class="empty">${items.length?'No one matches that search.':'No dates yet. Add the first one on the left.'}</p>`;return}
+ if(view==='up'){$('list').innerHTML=list.sort((a,b)=>nextOf(a).days-nextOf(b).days).map(row).join('')}
+ else{$('list').innerHTML=M.map((m,i)=>{const g=list.filter(x=>x.month===i+1).sort((a,b)=>a.day-b.day);return g.length?`<div class="mhead">${m}</div>`+g.map(row).join(''):''}).join('')}
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('search').addEventListener('input',render);
+
+let pending=null,editing=null;
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;
+ const id=b.dataset.id,it=items.find(i=>i.id===id);if(!it)return;const a=b.dataset.a;
+ if(a==='copy'){try{await navigator.clipboard.writeText(message(it));$('msg2').textContent=`Message for ${it.name} copied. Paste it into a text.`}catch(err){$('msg2').textContent=message(it)}return}
+ if(a==='cal'){saveCal([it],slug(it.name)+'.ics');return}
+ if(a==='edit'){editing=id;$('who').value=it.name;$('kind').value=it.kind;$('mon').value=it.month;fillDays();$('day').value=it.day;$('yr').value=it.year||'';$('note').value=it.note||'';$('gift').value=it.gift||'';
+  $('addBtn').textContent='Save changes';$('cancelBtn').hidden=false;$('f').classList.add('editing');$('f').scrollIntoView({behavior:'smooth',block:'center'});$('who').focus({preventScroll:true});return}
+ if(a==='del'){if(pending!==b){if(pending)pending.textContent='Remove';pending=b;b.textContent='Tap again to remove';return}
+  pending=null;
+  try{if(db)await db.doc('dates/'+id).delete();else{items=items.filter(i=>i.id!==id);saveLocal();render()}}catch(err){$('msg2').textContent='Could not remove. Try again.'}}});
+
+function stopEdit(){editing=null;$('addBtn').textContent='Add date';$('cancelBtn').hidden=true;$('f').classList.remove('editing');['who','yr','note','gift'].forEach(i=>$(i).value='')}
+$('cancelBtn').addEventListener('click',stopEdit);
+$('calAll').addEventListener('click',()=>{if(items.length)saveCal(items,'family-birthdays.ics')});
+
+function saveLocal(){try{localStorage.setItem('bday-items',JSON.stringify(items))}catch(e){}}
+function loadLocal(){try{items=JSON.parse(localStorage.getItem('bday-items')||'[]')}catch(e){items=[]}}
+
+$('f').addEventListener('submit',async e=>{e.preventDefault();
+ const name=$('who').value.trim();if(!name)return;
+ const yr=parseInt($('yr').value,10);const ty=new Date().getFullYear();
+ const old=editing&&items.find(i=>i.id===editing);
+ const it={name,kind:$('kind').value,month:+$('mon').value,day:+$('day').value,year:(yr>1900&&yr<=ty)?yr:null,note:$('note').value.trim(),gift:$('gift').value.trim(),added:old?.added||Date.now()};
+ const id=old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ $('addBtn').disabled=true;
+ try{if(db)await db.doc('dates/'+id).set(it);else{items=items.filter(i=>i.id!==id);items.push({...it,id});saveLocal();render()}
+  $('msg').textContent=old?`Saved changes for ${name}!`:`Added ${name}!`;stopEdit();$('who').focus()}
+ catch(err){$('msg').textContent='Could not save. Try again.'}
+ $('addBtn').disabled=false;setTimeout(()=>$('msg').textContent='',3000)});
+
+function goLocal(){if(db)return;local=true;loadLocal();$('mode').textContent='Your dates are saved on this phone.';render()}
+const timer=setTimeout(goLocal,10000);
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}
+ if(!dl&&!window.claude){dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'text/calendar'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}}
+ if(dl)render()})();
+(async()=>{let d=null;try{d=await window.claude?.use?.('db')}catch(e){}
+ if(!d){clearTimeout(timer);goLocal();return}
+ db=d;
+ db.collection('dates').onSnapshot(snap=>{clearTimeout(timer);local=false;$('mode').textContent='Everyone who opens this page sees the same list.';
+   items=snap.docs.map(s=>{const v=s.data();return{...v,id:s.id}}).filter(v=>v&&v.name&&v.month&&v.day);render()},
+  err=>{clearTimeout(timer);goLocal()});
+})();
+render();
+}
+</script>
+</body>
+</html>
